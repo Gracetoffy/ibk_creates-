@@ -9,9 +9,11 @@ const PORT = Number(process.env.PORT) || 3000;
 const HOST = process.env.HOST || '0.0.0.0';
 const ROOT_DIR = __dirname;
 const PUBLIC_DIR = path.join(ROOT_DIR, 'public');
-const UPLOADS_DIR = '/tmp/uploads';
-const DATA_DIR = path.join(ROOT_DIR, 'data');
+const IS_VERCEL = Boolean(process.env.VERCEL);
+const UPLOADS_DIR = IS_VERCEL ? '/tmp/uploads' : path.join(ROOT_DIR, 'uploads');
+const DATA_DIR = IS_VERCEL ? '/tmp/data' : path.join(ROOT_DIR, 'data');
 const STORE_PATH = path.join(DATA_DIR, 'store.json');
+
 
 const MAX_UPLOAD_BYTES = 15 * 1024 * 1024; // 15 MB
 const SESSION_COOKIE = 'ibk_admin_session';
