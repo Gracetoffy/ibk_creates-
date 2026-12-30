@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IBKCREATES — Artist Studio Admin</title>
+  <link rel="stylesheet" href="/fonts/fonts.css">
+  <link rel="stylesheet" href="/admin.css">
+</head>
+<body>
+  <!-- Login Gate -->
+  <section id="login-view" class="login-shell">
+    <div class="login-card">
+      <img src="/assets/49d70534f163ec84cd930bda7b4f739b.svg" alt="IBKCREATES">
+      <h1>Studio Admin</h1>
+      <p>Sign in to upload new artwork, edit stories, and manage orders.</p>
+      <form id="login-form">
+        <div class="field">
+          <label for="login-password">Studio password</label>
+          <input id="login-password" name="password" type="password" required autocomplete="current-password" placeholder="Enter password">
+        </div>
+        <button type="submit" class="btn-primary" style="width: 100%;">Sign in</button>
+        <div id="login-msg"></div>
+      </form>
+      <p class="login-hint">Default password: <strong>ibk2026</strong> (changeable in Site &amp; About)</p>
+      <p style="margin-bottom: 0; margin-top: 10px;"><a href="/" class="btn-ghost">&larr; Back to storefront</a></p>
+    </div>
+  </section>
+
+  <!-- Authenticated Admin Studio -->
+  <div id="admin-app" class="hidden">
+    <header class="admin-header">
+      <div class="admin-header__inner">
+        <a href="/admin" class="admin-brand">
+          <img src="/assets/49d70534f163ec84cd930bda7b4f739b.svg" alt="IBKCREATES">
+          <span>Studio Admin</span>
+        </a>
+        <div class="admin-header__actions">
+          <a href="/" target="_blank" rel="noopener" class="btn-outline">View live site</a>
+          <button type="button" id="logout-btn" class="btn-ghost">Sign out</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="admin-main">
+      <div class="stats-row" id="stats-row"></div>
+
+      <nav class="tabs" aria-label="Admin sections">
+        <button type="button" class="tab-btn is-active" data-tab="gallery">Upload &amp; Gallery</button>
+        <button type="button" class="tab-btn" data-tab="orders">Orders &amp; Inquiries</button>
+        <button type="button" class="tab-btn" data-tab="subscribers">Newsletter</button>
+        <button type="button" class="tab-btn" data-tab="settings">Site &amp; About</button>
+      </nav>
+
+      <!-- TAB 1: UPLOAD & GALLERY -->
+      <section id="tab-gallery" class="tab-panel is-active">
+        <div class="panel">
+          <h2 class="panel__title">Upload new artwork</h2>
+          <p class="panel__sub">Add a new painting or drawing straight to your live IBKCREATES gallery.</p>
+          <form id="upload-form" class="upload-layout">
+            <div>
+              <label class="dropzone" id="upload-dropzone" for="art-image">
+                <input id="art-image" name="image" type="file" accept="image/jpeg,image/png,image/webp,image/gif" required>
+                <span class="dropzone__label">Choose or drop photo</span>
+                <span class="dropzone__hint">JPG, PNG, WebP (max 15 MB)</span>
+                <img id="upload-preview" class="hidden" alt="Preview of selected artwork">
+              </label>
+            </div>
+            <div class="form-grid">
+              <div class="field field--full">
+                <label for="art-title">Title</label>
+                <input id="art-title" name="title" type="text" required placeholder="e.g. Dusk over Third Mainland">
+              </div>
+              <div class="field">
+                <label for="art-category">Category</label>
+                <select id="art-category" name="category">
+                  <option value="Painting">Painting</option>
+                  <option value="Drawing">Drawing</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="art-price">Price (₦)</label>
+                <input id="art-price" name="price" type="number" min="0" step="500" placeholder="85000">
+              </div>
+              <div class="field">
+                <label for="art-size">Size / Dimensions</label>
+                <input id="art-size" name="size" type="text" placeholder="e.g. 18 × 24 in">
+              </div>
+              <div class="field">
+                <label for="art-fit">Card framing style</label>
+                <select id="art-fit" name="fit">
+                  <option value="contain">Framed mat (shows full artwork)</option>
+                  <option value="cover">Full bleed (fills card)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="art-status">Availability</label>
+                <select id="art-status" name="status">
+                  <option value="Available">Available</option>
+                  <option value="Sold">Sold</option>
+                  <option value="Draft">Draft (hidden from shop)</option>
+                </select>
+              </div>
+              <div class="field" style="display: flex; align-items: end; padding-bottom: 10px;">
+                <label class="checkbox-row">
+                  <input id="art-featured" name="featured" type="checkbox">
+                  Feature in Story Spotlight
+                </label>
+              </div>
+              <div class="field field--full">
+                <label for="art-story">Story behind this piece</label>
+                <textarea id="art-story" name="story" placeholder="Where were you when the idea came? What do you want people to see in it?"></textarea>
+              </div>
+              <div class="field field--full">
+                <button type="submit" id="upload-submit-btn" class="btn-primary">Upload to gallery</button>
+                <div id="upload-msg"></div>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <div class="panel">
+          <h2 class="panel__title">Your artworks</h2>
+          <p class="panel__sub">Click Edit to update pricing, story, or replace the image. Star a piece to feature it in the blush Story section.</p>
+          <div id="admin-gallery-grid" class="admin-grid"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: ORDERS & INQUIRIES -->
+      <section id="tab-orders" class="tab-panel">
+        <div class="panel">
+          <h2 class="panel__title">Shop bag orders</h2>
+          <p class="panel__sub">Order inquiries sent from the shopping bag on your storefront.</p>
+          <div id="orders-list" class="record-list"></div>
+        </div>
+        <div class="panel">
+          <h2 class="panel__title">Custom order requests</h2>
+          <p class="panel__sub">Commission ideas sent through the Custom Orders section.</p>
+          <div id="custom-orders-list" class="record-list"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: NEWSLETTER -->
+      <section id="tab-subscribers" class="tab-panel">
+        <div class="panel">
+          <div style="display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+            <div>
+              <h2 class="panel__title">Newsletter subscribers</h2>
+              <p class="panel__sub" style="margin-bottom: 0;">People who signed up to see new pieces first.</p>
+            </div>
+            <button type="button" id="copy-emails-btn" class="btn-outline">Copy all emails</button>
+          </div>
+          <div id="subscribers-wrap"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: SITE & ABOUT -->
+      <section id="tab-settings" class="tab-panel">
+        <div class="panel">
+          <h2 class="panel__title">Site content &amp; photos</h2>
+          <p class="panel__sub">Update your About bio, upload your studio photo, swap the hero painting, or update your contact links.</p>
+          <form id="settings-form" class="form-grid">
+            <div class="field field--full">
+              <label for="set-tagline">Hero subtitle</label>
+              <input id="set-tagline" name="tagline" type="text">
+            </div>
+            <div class="field field--full">
+              <label for="set-hero-file">Hero banner painting (optional replace)</label>
+              <div class="image-setting-row">
+                <div class="image-setting-preview" id="hero-preview-box"></div>
+                <input id="set-hero-file" name="heroImage" type="file" accept="image/jpeg,image/png,image/webp" style="max-width: 300px;">
+              </div>
+            </div>
+            <div class="field field--full">
+              <label for="set-custom-text">Custom orders description</label>
+              <textarea id="set-custom-text" name="customOrderText"></textarea>
+            </div>
+            <div class="field field--full">
+              <label for="set-about-text">About IBKCREATES text</label>
+              <textarea id="set-about-text" name="aboutText"></textarea>
+            </div>
+            <div class="field field--full">
+              <label for="set-about-file">About section photo (“Photo of you at work”)</label>
+              <div class="image-setting-row">
+                <div class="image-setting-preview" id="about-preview-box"></div>
+                <input id="set-about-file" name="aboutImage" type="file" accept="image/jpeg,image/png,image/webp" style="max-width: 300px;">
+              </div>
+            </div>
+            <div class="field">
+              <label for="set-instagram">Instagram URL</label>
+              <input id="set-instagram" name="instagramUrl" type="url">
+            </div>
+            <div class="field">
+              <label for="set-whatsapp">WhatsApp number</label>
+              <input id="set-whatsapp" name="whatsapp" type="text" placeholder="+234 ...">
+            </div>
+            <div class="field">
+              <label for="set-email">Studio email</label>
+              <input id="set-email" name="email" type="email">
+            </div>
+            <div class="field">
+              <label for="set-footer-tag">Footer tagline</label>
+              <input id="set-footer-tag" name="footerTagline" type="text">
+            </div>
+            <div class="field field--full">
+              <button type="submit" class="btn-primary" id="settings-save-btn">Save site settings</button>
+              <div id="settings-msg"></div>
+            </div>
+          </form>
+        </div>
+
+        <div class="panel">
+          <h2 class="panel__title">Change studio password</h2>
+          <p class="panel__sub">Protect your admin panel with your own password.</p>
+          <form id="password-form" class="form-grid" style="max-width: 520px;">
+            <div class="field field--full">
+              <label for="cur-pw">Current password</label>
+              <input id="cur-pw" name="currentPassword" type="password" required>
+            </div>
+            <div class="field field--full">
+              <label for="new-pw">New password (min 6 characters)</label>
+              <input id="new-pw" name="newPassword" type="password" required minlength="6">
+            </div>
+            <div class="field field--full">
+              <button type="submit" class="btn-outline">Update password</button>
+              <div id="password-msg"></div>
+            </div>
+          </form>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Edit Artwork Modal -->
+  <div id="edit-backdrop" class="backdrop" role="dialog" aria-modal="true" aria-labelledby="edit-modal-title">
+    <div class="modal">
+      <div class="modal__head">
+        <h2 id="edit-modal-title">Edit artwork</h2>
+        <button type="button" class="modal__close" id="edit-close" aria-label="Close edit modal">&times;</button>
+      </div>
+      <form id="edit-form" class="form-grid">
+        <input type="hidden" id="edit-id">
+        <div class="field field--full">
+          <label for="edit-title">Title</label>
+          <input id="edit-title" name="title" type="text" required>
+        </div>
+        <div class="field">
+          <label for="edit-category">Category</label>
+          <select id="edit-category" name="category">
+            <option value="Painting">Painting</option>
+            <option value="Drawing">Drawing</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="edit-price">Price (₦)</label>
+          <input id="edit-price" name="price" type="number" min="0" step="500">
+        </div>
+        <div class="field">
+          <label for="edit-size">Size</label>
+          <input id="edit-size" name="size" type="text">
+        </div>
+        <div class="field">
+          <label for="edit-fit">Card framing style</label>
+          <select id="edit-fit" name="fit">
+            <option value="contain">Framed mat (contain)</option>
+            <option value="cover">Full bleed (cover)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="edit-status">Status</label>
+          <select id="edit-status" name="status">
+            <option value="Available">Available</option>
+            <option value="Sold">Sold</option>
+            <option value="Draft">Draft (hidden)</option>
+          </select>
+        </div>
+        <div class="field" style="display: flex; align-items: end; padding-bottom: 10px;">
+          <label class="checkbox-row">
+            <input id="edit-featured" name="featured" type="checkbox">
+            Feature in Story Spotlight
+          </label>
+        </div>
+        <div class="field field--full">
+          <label for="edit-image">Replace image (optional)</label>
+          <input id="edit-image" name="image" type="file" accept="image/jpeg,image/png,image/webp,image/gif">
+        </div>
+        <div class="field field--full">
+          <label for="edit-story">Story behind this piece</label>
+          <textarea id="edit-story" name="story"></textarea>
+        </div>
+        <div class="field field--full" style="display: flex; gap: 12px; align-items: center;">
+          <button type="submit" class="btn-primary" id="edit-save-btn">Save changes</button>
+          <button type="button" class="btn-outline" id="edit-cancel-btn">Cancel</button>
+        </div>
+        <div class="field field--full" id="edit-msg"></div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="/admin.js"></script>
+</body>
+</html>

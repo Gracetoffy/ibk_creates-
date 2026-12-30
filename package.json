@@ -1,0 +1,13 @@
+{
+  "name": "ibkcreates",
+  "version": "1.0.0",
+  "description": "IBKCREATES art gallery, storefront, and artist admin studio",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
